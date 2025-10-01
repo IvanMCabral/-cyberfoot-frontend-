@@ -32,8 +32,25 @@ export class MatchLiveService {
     return this.matchState$.asObservable();
   }
 
-  startSimulation(fixtureId: string, teamId: string, starters: string[]): void {
-    console.log('[MatchLiveService] Iniciando simulación:', { fixtureId, teamId, starters });
+  startSimulation(fixtureId: string, homeClubId: string, awayClubId: string, homeStarters: any[], awayStarters: any[]): void {
+    // Filtrar y validar los titulares y ratings
+    const homeRatings = Array.isArray(homeStarters)
+      ? homeStarters.filter(p => typeof p.rating === 'number').map(p => p.rating)
+      : [];
+    const awayRatings = Array.isArray(awayStarters)
+      ? awayStarters.filter(p => typeof p.rating === 'number').map(p => p.rating)
+      : [];
+    if (!homeClubId || !awayClubId || homeRatings.length !== 7 || awayRatings.length !== 7) {
+      console.warn('[MatchLiveService] ADVERTENCIA: Datos enviados incompletos o inválidos:', { homeClubId, awayClubId, homeRatings, awayRatings });
+    }
+    // Payload con la estructura esperada por el backend
+    const body = {
+      homeClubId: homeClubId ? String(homeClubId) : '',
+      awayClubId: awayClubId ? String(awayClubId) : '',
+      homeRatings,
+      awayRatings
+    };
+    console.log('[MatchLiveService] Body enviado:', body);
     this.matchState$.next({
       isPlaying: true,
       events: [],
@@ -44,8 +61,9 @@ export class MatchLiveService {
     fetch(`/api/match/${fixtureId}/simulate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ teamId, starters })
+      body: JSON.stringify(body)
     }).then(() => {
+      // Abrir SSE solo después de que el backend reciba los titulares
       console.log('[MatchLiveService] Esperando eventos SSE en:', `/api/match/${fixtureId}/events`);
       const es = new EventSource(`/api/match/${fixtureId}/events`);
       es.onmessage = ev => {

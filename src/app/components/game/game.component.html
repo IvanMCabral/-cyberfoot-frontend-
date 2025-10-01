@@ -1,0 +1,37 @@
+<!-- Paso 4: Tabla de posiciones final -->
+<div *ngIf="step === 4">
+  <h2>Tabla de posiciones final</h2>
+  <standings-table
+    [standings]="standings">
+  </standings-table>
+</div>
+
+<!-- Paso 2: Edición de plantilla y titulares -->
+<div *ngIf="step === 2 && selectedTeamIndex !== null">
+  <starter-selector
+    *ngIf="showLineup"
+    [team]="teams[selectedTeamIndex]"
+    [attr.data-key]="showLineupKey"
+    (startersConfirmed)="onStartersConfirmed($event)">
+  </starter-selector>
+  <fixture-list
+    [rounds]="rounds"
+    [teams]="teams">
+  </fixture-list>
+  <standings-table
+    [standings]="standings">
+  </standings-table>
+</div>
+
+<!-- Paso 3: Jugar partidos -->
+<div *ngIf="step === 3 && rounds && rounds.length > 0">
+  <h2>Partidos en vivo y resultados</h2>
+  <fixture-round
+    [round]="rounds[currentRoundIndex]"
+    [teams]="teams"
+    [roundIndex]="currentRoundIndex"
+    [selectedStarters]="selectedStarters"
+    (nextRound)="onNextRound()"
+    (roundUpdated)="onRoundUpdated($event)"
+  ></fixture-round>
+</div>

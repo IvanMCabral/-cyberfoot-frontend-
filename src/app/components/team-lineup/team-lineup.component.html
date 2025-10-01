@@ -13,7 +13,7 @@
         <td>{{ player.name }}</td>
         <td style="text-align: right;">{{ player.rating }}</td>
         <td style="text-align: center;">
-         <input type="checkbox" [checked]="player.isStarter" (change)="toggleStarter($event, player)" [disabled]="startersCount >= 7 && !player.isStarter" />
+         <input type="checkbox" [checked]="player.isStarter" (change)="toggleStarter($event, player)" [disabled]="!player.isStarter && startersCount >= 7" />
         </td>
       </tr>
     </tbody>

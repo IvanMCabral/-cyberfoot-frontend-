@@ -1,0 +1,16 @@
+<div class="home-container">
+  <h1>Cyberfoot MVP</h1>
+  <div *ngIf="!serverRunning">
+    <button (click)="startServer()" class="play-btn" [disabled]="serverStarting">
+      {{ serverStarting ? 'Iniciando...' : 'Iniciar servidor backend' }}
+    </button>
+    <div style="margin-top:1rem; color:#d32f2f;">El servidor no está corriendo</div>
+  </div>
+  <div *ngIf="serverRunning">
+    <button (click)="play()" class="play-btn">Play</button>
+  </div>
+  <div class="editors">
+    <button (click)="editTeams()" class="edit-btn">Editar equipos</button>
+    <button (click)="editPlayers()" class="edit-btn">Editar jugadores</button>
+  </div>
+</div>

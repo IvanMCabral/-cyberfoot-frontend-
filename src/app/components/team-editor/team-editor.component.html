@@ -1,0 +1,15 @@
+<div class="team-editor-container">
+  <h2>Editor de Equipos</h2>
+  <ul>
+    <li *ngFor="let team of teams" (click)="selectTeam(team)" [class.selected]="selectedTeam?.id === team.id">
+      {{ team.name }}
+    </li>
+  </ul>
+  <div *ngIf="selectedTeam" class="edit-form">
+    <label>Nombre:
+      <input [(ngModel)]="editName" />
+    </label>
+    <button (click)="saveTeam()">Guardar</button>
+    <button (click)="selectedTeam = null">Cancelar</button>
+  </div>
+</div>

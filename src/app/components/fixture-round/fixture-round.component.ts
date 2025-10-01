@@ -4,6 +4,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, OnInit } fro
 import { CommonModule } from '@angular/common';
 import { Fixture } from '../../core/services/fixture.service';
 import { MatchLiveService, MatchState } from '../../core/services/match-live.service';
+import { TeamService, Team, Player } from '../../core/services/team.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -48,7 +49,7 @@ export class FixtureRoundComponent implements OnInit {
     })) : [];
   }
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef, private teamService: TeamService) {}
 
   getClubName(clubId: string): string {
     const club = this.teams?.find((t: any) => t.id === clubId);
@@ -66,10 +67,34 @@ export class FixtureRoundComponent implements OnInit {
     this.eventSources.forEach(es => es.close());
     this.eventSources = [];
     this.round.forEach((fixture, idx) => {
+      // IA: Seleccionar titulares para cada equipo
+      let homeStarters: Player[] = [];
+      let awayStarters: Player[] = [];
+      // Si el usuario seleccionó titulares para el equipo, usar esos
+      if (this.selectedStarters.some(p => p.clubId === fixture.homeClubId)) {
+        homeStarters = this.selectedStarters.filter(p => p.clubId === fixture.homeClubId);
+      } else {
+        const homeTeam: Team | undefined = this.teams.find((t: Team) => t.id === fixture.homeClubId);
+        homeStarters = homeTeam ? this.teamService.selectBestStarters(homeTeam) : [];
+      }
+      if (this.selectedStarters.some(p => p.clubId === fixture.awayClubId)) {
+        awayStarters = this.selectedStarters.filter(p => p.clubId === fixture.awayClubId);
+      } else {
+        const awayTeam: Team | undefined = this.teams.find((t: Team) => t.id === fixture.awayClubId);
+        awayStarters = awayTeam ? this.teamService.selectBestStarters(awayTeam) : [];
+      }
+      const homeRatings = homeStarters.map(p => p.rating);
+      const awayRatings = awayStarters.map(p => p.rating);
+      const body = {
+        homeClubId: fixture.homeClubId,
+        awayClubId: fixture.awayClubId,
+        homeRatings,
+        awayRatings
+      };
       fetch(`/api/match/${fixture.id}/simulate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ teamId: fixture.homeClubId, starters: this.selectedStarters.map((p: any) => p.name) })
+        body: JSON.stringify(body)
       }).then(() => {
         const es = new EventSource(`/api/match/${fixture.id}/events`);
         this.eventSources.push(es);

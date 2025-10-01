@@ -1,0 +1,29 @@
+.home-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4rem;
+}
+.play-btn {
+  padding: 1rem 3rem;
+  font-size: 1.5rem;
+  border-radius: 8px;
+  background: #1976d2;
+  color: white;
+  border: none;
+  margin-bottom: 2rem;
+  cursor: pointer;
+}
+.editors {
+  display: flex;
+  gap: 2rem;
+}
+.edit-btn {
+  padding: 0.7rem 2rem;
+  font-size: 1.1rem;
+  border-radius: 6px;
+  background: #388e3c;
+  color: white;
+  border: none;
+  cursor: pointer;
+}

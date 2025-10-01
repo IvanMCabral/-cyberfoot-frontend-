@@ -14,12 +14,12 @@
 <!-- Paso 2: Edición de plantilla y titulares -->
 
 <div *ngIf="step === 2 && selectedTeamIndex !== null">
-  <team-lineup
+  <starter-selector
     *ngIf="showLineup"
     [team]="teams[selectedTeamIndex]"
     [attr.data-key]="showLineupKey"
-    (lineupConfirmed)="onLineupConfirmed($event)">
-  </team-lineup>
+    (startersConfirmed)="onStartersConfirmed($event)">
+  </starter-selector>
   <fixture-list
     [rounds]="rounds"
     [teams]="teams">
@@ -32,6 +32,7 @@
 <!-- Paso 3: Fixture generado -->
 
 <div *ngIf="step === 3 && rounds && rounds.length > 0">
+  <button (click)="iniciarPartido()" style="margin-bottom: 1rem; padding: 0.5rem 2rem; font-size: 1.1rem; border-radius: 6px; background: #388e3c; color: white; border: none; cursor: pointer;">Comenzar partidos</button>
   <fixture-round
     [round]="rounds[currentRoundIndex]"
     [teams]="teams"

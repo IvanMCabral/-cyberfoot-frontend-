@@ -19,6 +19,24 @@ export interface Team {
 
 @Injectable({ providedIn: 'root' })
 export class TeamService {
+  private selectedTeam: Team | null = null;
+  setSelectedTeam(team: Team) {
+    this.selectedTeam = team;
+  }
+
+  getSelectedTeam(): Team | null {
+    return this.selectedTeam;
+  }
+  /**
+   * Selecciona los 7 titulares con mayor rating de un equipo
+   */
+  selectBestStarters(team: Team): Player[] {
+    if (!team || !Array.isArray(team.players)) return [];
+    return [...team.players]
+      .sort((a, b) => (b.rating || 0) - (a.rating || 0))
+      .slice(0, 7)
+      .map((p, idx) => ({ ...p, isStarter: true }));
+  }
   private startersMap: { [teamId: string]: Player[] } = {};
 
   constructor(private http: HttpClient) {}
@@ -30,7 +48,7 @@ export class TeamService {
         forkJoin(
           clubs.map(club =>
             this.http.get<any[]>(`/api/players?clubId=${club._id || club.id}`).pipe(
-              map(players => players.map(p => ({ ...p, isStarter: false })))
+              map(players => players.map(p => ({ ...p, isStarter: false, uid: p.uid || p._id || p.id })))
             )
           )
         ).pipe(
@@ -52,5 +70,13 @@ export class TeamService {
 
   getStarters(teamId: string): Player[] {
     return this.startersMap[teamId] || [];
+  }
+
+  updateTeam(team: Team): Observable<Team> {
+    return this.http.put<Team>(`/api/clubs/${team.id}`, team);
+  }
+
+  updatePlayer(player: Player): Observable<Player> {
+    return this.http.put<Player>(`/api/players/${player.uid}`, player);
   }
 }

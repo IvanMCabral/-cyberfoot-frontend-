@@ -1,0 +1,25 @@
+<div class="player-editor-container">
+  <h2>Editor de Jugadores</h2>
+  <div class="team-list">
+    <label>Equipo:
+      <select [(ngModel)]="selectedTeamId" (ngModelChange)="onSelectTeam($event)">
+        <option *ngFor="let team of teams; trackBy: trackByTeamId" [value]="team.id">{{ team.name }}</option>
+      </select>
+    </label>
+  </div>
+  <ul *ngIf="selectedTeam">
+    <li *ngFor="let player of selectedTeam.players; trackBy: trackByPlayerId" (click)="selectPlayer(player)" [class.selected]="selectedPlayer?.uid === player.uid">
+      {{ player.name }} ({{ player.rating }})
+    </li>
+  </ul>
+  <div *ngIf="selectedPlayer" class="edit-form">
+    <label>Nombre:
+      <input [(ngModel)]="editName" />
+    </label>
+    <label>Rating:
+      <input type="number" [(ngModel)]="editRating" min="1" max="99" />
+    </label>
+    <button (click)="savePlayer()">Guardar</button>
+    <button (click)="selectedPlayer = null">Cancelar</button>
+  </div>
+</div>

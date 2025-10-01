@@ -24,6 +24,15 @@ export class TeamLineupComponent implements OnInit, OnChanges, DoCheck {
   }
 
   ngOnChanges() {
+    // Al cambiar de equipo, limpiar y recalcular isStarter y contador
+    if (this.team && Array.isArray(this.team.players)) {
+      // Si hay titulares guardados para este equipo, marcarlos
+      const starters = this.team.players.filter((p: any) => p.isStarter);
+      this.team.players.forEach((p: any) => {
+        // Si hay titulares guardados, marcarlos; si no, limpiar
+        p.isStarter = starters.length > 0 ? starters.some((s: any) => s.uid ? s.uid === p.uid : s.name === p.name) : false;
+      });
+    }
     this.updateStartersCount();
   }
 
@@ -33,14 +42,25 @@ export class TeamLineupComponent implements OnInit, OnChanges, DoCheck {
 
   updateStartersCount() {
     this.startersCount = this.team?.players?.filter((p: any) => p.isStarter).length || 0;
-    console.log('[team-lineup] startersCount:', this.startersCount, this.team?.players);
-    this.cdr.detectChanges();
+    // console.log('[team-lineup] startersCount:', this.startersCount, this.team?.players);
   }
 
 
   toggleStarter(event: any, player: any) {
-    player.isStarter = event.target.checked;
-    this.updateStartersCount();
+    // Solo permitir marcar si hay menos de 7 titulares o si se está desmarcando
+    const currentStarters = this.team?.players?.filter((p: any) => p.isStarter).length || 0;
+    if (event.target.checked) {
+      if (currentStarters < 7) {
+        player.isStarter = true;
+      } else {
+        // Si ya hay 7, no permitir marcar más
+        event.target.checked = false;
+      }
+    } else {
+      player.isStarter = false;
+    }
+    // Recalcular el contador en tiempo real
+    this.startersCount = this.team?.players?.filter((p: any) => p.isStarter).length || 0;
   }
 
   confirm() {
